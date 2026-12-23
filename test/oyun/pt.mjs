@@ -1,0 +1,1 @@
+import {streets} from '../site/js/map.js';const [,,id,f,o='0']=process.argv,s=streets.find(s=>s.id===id),p=s.pts[(s.pts.length-1)*f|0];console.log((p.x-p.tz*o).toFixed(0),(p.z+p.tx*o).toFixed(0),'ileri',p.tx.toFixed(2),p.tz.toFixed(2))

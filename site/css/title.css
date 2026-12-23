@@ -1,0 +1,44 @@
+/* Yükleme, açılış ve davet ekranı. Yazı test/yazi.py ile çizilir; son E'nin ayağı yol çizgisine uzanır, yükleme çubuğu da aynı çizgidir. .marka içinde 1em = yazının 1000 birimi. */
+#title,#load{--px:clamp(20px,4.4vw,84px);--py:clamp(20px,6vh,72px);--m:clamp(84px,min(19.5vw,36vh),380px);--d:clamp(64px,min(7.2vw,12vh),130px);overflow:hidden}
+.marka{position:absolute;left:var(--px);top:var(--py);font-size:var(--m);line-height:0;color:var(--ink);margin:0;font-style:normal}
+.marka svg{display:block;fill:currentColor;width:3.224em;height:.7em}
+.serit{position:absolute;left:3.42em;top:.558em;height:.142em;width:100vw;transform:skewX(-10deg);overflow:hidden}
+.serit::before,.serit i::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 .01em,currentColor .01em .35em,transparent .35em .54em)}
+.davet .marka{font-size:var(--d)}
+
+.davet #title .serit{width:calc(100vw - 2*var(--px) - 3.42em - 142px)}
+
+/* yükleme: şerit dolar. İki ters kaydırma yalnızca transform kullanır, sayfa meşgulken de akar. */
+#load{position:fixed;inset:0;background:var(--bg);z-index:5}
+#load .serit::before{opacity:.17}#load .serit i{position:absolute;inset:0;overflow:hidden;transform:translateX(calc(-100% + var(--p,0)*1%));transition:transform var(--sure,1s) cubic-bezier(.2,.7,.3,1)}#load .serit i::before{transform:translateX(calc(100% - var(--p,0)*1%));transition:inherit}
+#load .serit{width:calc(100vw - var(--px) - 3.42em + 1px)}
+.ldurum{position:absolute;left:var(--px);bottom:clamp(24px,8vh,84px);width:min(34em,calc(100% - 2*var(--px)));display:grid;gap:14px;justify-items:start}
+.ldurum h2{font-size:clamp(30px,3.2vw,44px)}.ldurum p{margin:0;color:var(--dim);font-size:20px;overflow-wrap:anywhere}.ldurum p:empty{display:none}.ldurum p+p{font-size:16px}
+
+/* açılış */
+#title::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:0;animation:perde .7s ease-out;pointer-events:none;z-index:-1}@keyframes perde{from{opacity:1}}
+#title::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,7,9,.80),rgba(5,7,9,.35) 45%,transparent 70%)}
+.tgov{position:absolute;left:var(--px);bottom:clamp(84px,13vh,136px);display:grid;gap:18px;justify-items:start;margin:0}.tgov p{margin:0}
+.tne{font-size:clamp(22px,1.9vw,32px);line-height:1.18;font-weight:600;max-width:17.5em}
+.tgov .row{gap:10px}.tgov .main{min-height:60px;font-size:27px;padding:12px 38px 13px}.tgov .row>button:not(.main){min-height:60px;font-size:21px;padding:9px 24px}
+.tben{font-size:20px;color:var(--ink)}.tben:empty{display:none}
+#title footer{position:absolute;left:var(--px);right:var(--px);bottom:clamp(16px,3.4vh,34px);display:flex;justify-content:space-between;align-items:baseline;gap:6px 28px;font-size:18px}#title footer p{margin:0;display:flex;flex-wrap:wrap;gap:2px 18px}#title footer b{font-weight:700}#title footer small{color:#b6c0c6;font-size:15px;text-align:right;text-shadow:0 0 3px #000}
+#tsnd{position:absolute;right:var(--px);top:var(--py);display:flex;align-items:center;gap:9px}#tsnd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#tsnd[aria-pressed=false] .dalga{display:none}#tsnd[aria-pressed=true] .kapa{display:none}
+
+/* davet */
+#tdavet{width:min(410px,calc(100vw - 2*var(--px)));gap:0;justify-items:stretch;top:calc(var(--py) + var(--d)*.7 + clamp(14px,3.5vh,44px));bottom:auto}
+#tdavet h2{font-size:28px}.tkod{font:italic 700 clamp(74px,14vh,124px)/.92 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.03em;margin:4px 0 0 -3px;user-select:text;-webkit-user-select:text}
+.toda{color:var(--ink);font-size:19px;line-height:1.2;overflow-wrap:anywhere;margin-top:6px!important}.toda:empty{display:none}
+#tdavet label,#tdavet .lb{color:#b6c0c6;font-size:17px;margin:clamp(9px,2vh,20px) 0 4px}#tdavet input{font:inherit;font-weight:700;font-size:24px;width:100%;height:50px;padding:4px 12px;background:#0b0f12;color:var(--ink);border:1px solid #5a666f;border-radius:0;user-select:text;-webkit-user-select:text}#tdavet input[aria-invalid=true]{border-color:var(--bad)}
+.dara{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:0;align-items:stretch;border:1px solid var(--ln);background:rgba(9,12,15,.90)}.dara button{border:0;padding:0;font-size:24px;background:none;min-height:56px}.dara button:hover{background:#1a2127}.dara>div{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px;font-weight:600;font-size:20px;line-height:1.05}.dara .on-car svg{width:100%;display:block}
+#dgir{margin-top:clamp(12px,2.4vh,22px);width:100%}#dgir.main{min-height:60px;font-size:27px}#tdavet .main:disabled{color:#c3ccd1}
+.terr{color:#ff8b83;font-weight:600;font-size:19px;line-height:1.2;margin-top:10px!important}.terr:empty{display:none}
+#dcare{margin-top:10px;display:grid;grid-template-columns:1fr 1fr}#dcare button{padding:8px 10px;width:100%}#tdavet #dcare .main{margin:0;min-height:44px;font-size:20px;padding:8px 10px}#dana{justify-self:start;margin-top:8px;background:none;border:0;padding:6px 0;color:#c3ccd1;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#5a666f}#dana:hover{color:var(--ink);text-decoration-color:currentColor}
+.davet #title footer p{display:none}.davet #title footer{justify-content:flex-end}
+
+@media(min-width:1700px) and (min-height:900px){.tne{font-size:38px}.tgov{gap:26px}.tgov .main,#dgir.main{min-height:78px;font-size:36px;padding-inline:50px}.tgov .row>button:not(.main){min-height:78px;font-size:27px;padding-inline:32px}.tben{font-size:25px}#title footer{font-size:22px}#title footer small{font-size:17px}#tsnd{font-size:21px}.davet #title .serit{width:calc(100vw - 2*var(--px) - 3.42em - 164px)}
+#tdavet{width:540px;gap:0}#tdavet h2{font-size:38px}.tkod{font-size:150px}.toda{font-size:24px}#tdavet label,#tdavet .lb{font-size:21px}#tdavet input{font-size:30px;height:62px}.dara{grid-template-columns:60px minmax(0,1fr) 60px}.dara button{min-height:76px}.dara>div{grid-template-columns:150px minmax(0,1fr);font-size:26px}.terr{font-size:23px}#tdavet #dcare button{font-size:24px;min-height:60px;padding:8px 12px}#dana{font-size:21px}.ldurum h2{font-size:54px}.ldurum p{font-size:25px}.ldurum button{min-height:60px;font-size:26px}}
+@media(max-width:900px){#title footer small{max-width:18em}}
+@media(max-width:900px) and (min-aspect-ratio:1/1){#tdavet{width:340px}}
+@media(max-height:660px){#tdavet h2{font-size:24px}.tkod{font-size:70px}#dana{margin-top:2px}}
+@media(max-aspect-ratio:1/1){#title,#load{--m:min(26vw,21vh);--d:min(20vw,110px)}#title::before{background:linear-gradient(0deg,rgba(5,7,9,.88),transparent 62%)}.davet #title::before{background:rgba(5,7,9,.62)}#title footer{flex-direction:column}#title footer small{text-align:left;max-width:none}.tgov{bottom:clamp(120px,17vh,190px)}.davet .marka{top:calc(var(--py) + 52px)}#tdavet{margin-top:52px}}

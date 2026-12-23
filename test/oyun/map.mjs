@@ -1,0 +1,6 @@
+import fs from 'fs'; import * as M from '../site/js/map.js'; import * as T from '../site/js/track.js';
+const s=1,W=M.W,H=M.D+20,b=Buffer.alloc(W*H*3);const put=(x,z,c)=>{x|=0;z|=0;if(x>=0&&z>=0&&x<W&&z<H)b.set(c,(z*W+x)*3)};
+for(let z=0;z<H;z++)for(let x=0;x<W;x++){const e=M.kerbD(x,z),d=M.wallD(x,z),h=M.hill(x,z)*6;put(x,z,e<0?(M.cobble(x,z)>.5?[120,110,90]:[70,70,75]):d<0?[150,150,140]:M.sea(x,z)?[20,40,70]:[40+h,60+h*.6,40])}
+for(const p of T.parked)for(let a=-2;a<3;a++)put(p.x+Math.cos(p.h)*a,p.z+Math.sin(p.h)*a,[255,220,0]);for(const g of T.groups)put(g.x,g.z,[255,0,255]);
+const col={merkez:[255,80,40],halic:[60,255,120],liman:[60,180,255],drag:[255,255,255]};for(const id in T.ROUTES){const r=T.buildRoute(id);let mk=0,ws=-99;for(const p of r.pts){put(p.x,p.z,col[id]);mk=Math.max(mk,p.k);ws=Math.max(ws,M.wallD(p.x,p.z))}for(const c of r.caps)for(let t=0;t<=1;t+=.05)put(c.x0+(c.x1-c.x0)*t,c.z0+(c.z1-c.z0)*t,col[id]);let g=0;r.pts.forEach((p,i)=>{const q=r.pts[(i+5)%r.pts.length];if(!r.open)g=Math.max(g,Math.abs(q.y-p.y)/10)});console.log(id,r.len.toFixed(0),'minR',(1/mk).toFixed(1),'en dar',ws.toFixed(1),'eğim',g.toFixed(2),'bariyer',r.bars.length,'maxY',Math.max(...r.pts.map(p=>p.y)).toFixed(1))}
+console.log('park',T.parked.length,'grup',T.groups.length);fs.writeFileSync('/tmp/map.ppm',Buffer.concat([Buffer.from(`P6 ${W} ${H} 255\n`),b]));

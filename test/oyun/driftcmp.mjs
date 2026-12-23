@@ -1,0 +1,2 @@
+const base=process.argv[2];const {CARS,newBuild,spec}=await import(base+'/js/data.js'),{Car,noInput}=await import(base+'/js/physics.js');
+for(const id in CARS)for(const steer of [1,.55]){const c=new Car(spec(id,newBuild(id))),i=noInput();c.vx=20;i.steer=1;i.throttle=1;i.hand=true;const b=[],v=[];for(let t=0;t<6;t+=1/120){if(t>.5){i.hand=false;i.steer=steer}c.step(i,1/120);if(t>1){b.push(Math.abs(c.beta)*57.3);v.push(c.speed)}}const a=x=>(x.reduce((p,q)=>p+q)/x.length).toFixed(1);console.log(id,'direksiyon',steer,'açı',a(b),'hız',a(v))}

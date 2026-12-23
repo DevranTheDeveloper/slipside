@@ -1,0 +1,7 @@
+<!doctype html><canvas id=c width=1600 height=900></canvas><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><style>body{margin:0}</style>
+<script type=module>import * as T from 'three';import {propGeo,person,vehicle,rng} from '/js/city.js';const r=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setSize(1600,900,false);const s=new T.Scene();s.background=new T.Color('#777');s.add(new T.HemisphereLight('#fff','#555',2.4));const d=new T.DirectionalLight('#fff',2.5);d.position.set(4,8,6);s.add(d);const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.8});let i=0,tr={};
+const put=(g,x,z,a)=>{const o=new T.Mesh(g,m);o.position.set(x,0,z);o.rotation.y=a;s.add(o);return g.attributes.position.count/3|0};
+for(const t of ['cone','barrel','bag','box','bin','crate','hydrant','sign','chair','table','planter','scooter','simit','stand','duba','pano']){tr[t]=put(propGeo(t),-7+(i%8)*1.9,2.6+(i/8|0)*1.9,-.6);i++}
+const q=rng(77);['idle','idle','phone','fish','sit','cheer','idle','phone','idle'].forEach((p,j)=>tr[p]=put(person(q,p),-7+j*1.4,.6,-1.1));
+['ab','sedan','taksi','minibus','van'].forEach((k,j)=>{tr[k]=put(vehicle(k,j*31+5),-8+j*4.4,-3,-.6-(j%2)*1.9)});
+const k=new T.PerspectiveCamera(38,16/9,.1,100);k.position.set(.5,6,14.5);k.lookAt(.5,.4,0);r.toneMapping=T.ACESFilmicToneMapping;r.render(s,k);window.T_=tr;window.ready=1</script>

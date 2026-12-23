@@ -1,0 +1,2 @@
+import {newBuild,spec} from '../site/js/data.js';import {Car,noInput} from '../site/js/physics.js';
+for(const id of ['volken','miravel'])for(const v0 of [12,16,22]){const c=new Car(spec(id,newBuild(id))),i=noInput(),dt=1/120;c.vx=v0;let R=[];for(let t=0;t<5;t+=dt){i.throttle=1;i.steer=t<2.5?.8:-.8;i.hand=t<.35;c.step(i,dt);if(Math.abs(t%.5)<dt)R.push(`${(c.beta*57).toFixed(0)}°/${c.speed.toFixed(0)}/R${(c.speed/Math.abs(c.ay/c.speed)).toFixed(0)}`)}console.log(id,v0,R.join('  '))}

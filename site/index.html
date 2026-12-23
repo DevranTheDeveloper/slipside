@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Slipside</title>
+<meta name="description" content="Tarayıcıda oynanan sokak yarışı oyunu. Arabanı topla, otoparkta arkadaşlarınla buluş, gece sokaklarında yarış. Kurulum ve üyelik yok.">
+<meta name="theme-color" content="#07090b">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2307090b' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23c6ff3d' d='M23.6 26.4L21.1 28.5L8.6 28.5L9.2 24.6L10.7 23.4L17.2 23.4L18.3 22.5L18.5 21.4L24.5 21.4ZM7.5 16.0L9.4 5.6L11.8 3.5L24.4 3.5L23.7 7.4L22.3 8.6L15.8 8.6L14.7 9.5L14.0 13.5L20.6 13.5L22.3 15.6L21.6 19.1L15.6 19.1L15.8 18.1L9.2 18.1Z'/%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Slipside">
+<meta property="og:title" content="Slipside"><meta property="og:description" content="Arabanı topla, otoparkta arkadaşlarınla buluş, gece sokaklarında yarış. Bilgisayarda, tarayıcıda oynanır.">
+<meta property="og:image" content="img/kapak.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gece otoparkta yan yana duran üç modifiye araba">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="img/kapak.jpg">
+<meta name="claude:search" content="Slipside, tarayıcıda oynanan 3D araç modifiye ve sokak yarışı oyunu. Oyuncu garajda performans ve görünüm parçaları takar, karanlık arka sokaklarda ve liman sahasında yapay zekâ rakiplerle yarışır, drift atar, para kazanır ve araç buluşmasında arabasını sergiler. Arcade drift, tuning, street racing, car modification game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap">
+<style>
+/* Palet: asfalt siyahı, fosforlu lime (seçim), sodyum turuncusu (uyarı/para), buz beyazı metin */
+:root{color-scheme:dark;--bg:#07090b;--pan:rgba(9,12,15,.86);--ln:#2b333a;--ink:#eef3f4;--dim:#a3afb6;--go:#c6ff3d;--hot:#ff8a1f;--bad:#ff5146;--cut:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 18px/1.3 "Barlow Condensed","Arial Narrow",Arial,sans-serif;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ui{position:fixed;inset:0;pointer-events:none}.ui button,.ui input,.ui .hit{pointer-events:auto}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--pan);border:1px solid var(--ln);padding:9px 16px;min-height:44px;cursor:pointer;border-radius:0}
+button:hover{border-color:var(--dim)}button:focus-visible,input:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+.main{background:var(--go);color:#0b1000;border:0;font-weight:700;font-size:24px;padding:11px 30px 12px;clip-path:var(--cut)}.main:hover{background:#d8ff76}.main:disabled{background:#3a4248;color:#99a5ab;cursor:not-allowed}
+h1,h2{margin:0;font-style:italic;font-weight:700;line-height:.95}.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{grid-column:1/-1;display:flex;align-items:flex-start;gap:14px;justify-content:space-between}
+.car{display:flex;align-items:center;gap:8px}.car h2{font-size:38px}.car small{display:block;color:var(--dim);font-size:17px;margin-top:3px}.car button{width:44px;flex:none;padding:0;font-size:24px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<link rel="stylesheet" href="css/select.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/title.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="yazi" viewBox="0 0 3224 700"><path fill-rule="evenodd" d="M0 700L19 592L59 558L241 558L272 532L279 488L447 488L420 642L352 700ZM675 488L663 558L761 558L789 592L770 700L528 700L480 642L507 488ZM1002 700L834 700L871 488L1039 488ZM1236 700L1068 700L1105 488L1273 488ZM113 58L181 0L533 0L514 108L474 142L292 142L262 168L242 280L426 280L474 338L453 458L285 458L293 408L109 408L62 350ZM577 0L745 0L665 458L497 458ZM921 0L1089 0L1009 458L841 458ZM1415 428L1226 428L1221 458L1053 458L1133 0L1490 0L1538 58L1483 370ZM1328 296L1355 142L1276 142L1249 296ZM1553 700L1572 592L1612 558L1794 558L1825 532L1832 488L2000 488L1973 642L1905 700ZM2203 700L2035 700L2072 488L2240 488ZM2482 488L2470 558L2559 558L2571 488L2739 488L2715 626L2628 700L2277 700L2314 488ZM2971 558L3223 558L3198 700L2778 700L2815 488L2983 488ZM1582 58L1650 0L2002 0L1983 108L1943 142L1761 142L1731 168L1711 280L1895 280L1943 338L1922 458L1754 458L1762 408L1578 408L1531 350ZM2046 0L2214 0L2134 458L1966 458ZM2401 142L2346 458L2178 458L2258 0L2609 0L2670 74L2603 458L2435 458L2490 142ZM2727 0L3087 0L3068 108L3028 142L2870 142L2846 280L2998 280L2975 408L2823 408L2815 458L2647 458Z"/></symbol></svg>
+<canvas id="gl" aria-label="Oyun görüntüsü"></canvas>
+<section id="title" class="ui" hidden aria-label="Giriş">
+  <h1 class="marka" aria-label="Slipside"><svg aria-hidden="true"><use href="#yazi"/></svg><span class="serit"></span></h1>
+  <button id="tsnd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="dalga" d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="kapa" d="M17 9.5l5 5M22 9.5l-5 5"/></svg><span></span></button>
+  <div id="tana" class="tgov"><p class="tne">Arabanı topla, otoparkta arkadaşlarınla buluş, gece sokaklarında yarış.</p><div class="row"><button class="main" id="tonline" type="button">Online oyna</button><button id="start" type="button">Tek başına oyna</button></div><p id="tben" class="tben"></p></div>
+  <form id="tdavet" class="tgov" novalidate hidden><h2>Odaya davetlisin</h2><b id="dkod" class="tkod"></b><p id="doda" class="toda"></p>
+    <label for="dnick">Takma adın</label><input type="text" id="dnick" maxlength="14" autocomplete="off" spellcheck="false" aria-describedby="derr">
+    <span class="lb">Araban</span><div class="dara" role="group" aria-label="Araban"><button id="dprev" type="button" aria-label="Önceki araba">‹</button><div id="dcar" aria-live="polite"></div><button id="dnext" type="button" aria-label="Sonraki araba">›</button></div>
+    <button class="main" id="dgir" type="submit">Odaya katıl</button><p id="derr" class="terr" role="alert"></p>
+    <div id="dcare" class="row" hidden><button id="dyeni" type="button">Yeni oda kur</button><button id="dyenile" type="button" hidden>Yenile</button><button id="dgaraj" type="button">Garaja gir</button></div>
+    <button id="dana" type="button">Odaya girmeden devam et</button></form>
+  <footer><p><span><b>W A S D</b> sürer</span><span><b>Boşluk</b> el freni</span><span><b>Shift</b> nitro</span></p><small>Şehrin yol düzeni Karaköy ve Galata'dan esinlendi. Harita referansı: © OpenStreetMap katkıcıları</small></footer>
+</section>
+<section id="garage" class="ui" hidden aria-label="Garaj">
+  <header id="ghead"><button id="gchange" class="mod">Araç değiştir</button><h2 id="cname"></h2><dl id="cfacts"></dl><p id="cdesc"></p></header>
+  <aside id="gside">
+    <div class="gtop"><span id="gstyle" class="num"></span><span class="cash num" id="cash"></span></div><div id="stats"></div>
+    <div class="act"><button class="main sel" id="pickcar">Bu arabayı seç</button><button class="main" id="buy" hidden></button><button class="main" id="gret" hidden></button><button class="main" id="race">Yarış</button><button id="onlineb">Online</button><button id="test">Test sürüşü</button></div>
+  </aside>
+  <div id="dock">
+    <div id="bays" class="sel"><button id="prev" aria-label="Önceki araç">‹</button><div id="lane" role="group" aria-label="Araçlar"></div><button id="nextc" aria-label="Sonraki araç">›</button></div>
+    <div id="gpath" class="mod"><button id="gup">Geri</button><div id="gwhere"></div><span id="ghint">Oklar gezer, Enter seçer, Esc geri döner</span><nav id="gtabs" aria-label="Parça grupları"></nav></div>
+    <nav id="cats" class="mod" aria-label="Parçalar"></nav><div id="opts" class="mod"></div>
+  </div>
+</section>
+<section id="events" class="ui sheet" hidden aria-label="Yarış seçimi"><div>
+  <header><h2>Bu gece nerede?</h2><span id="evcash" class="cash num"></span><button id="back">Garaja dön</button></header>
+  <div class="evl"><div id="evmap"></div><dl id="evf"></dl></div>
+  <div class="evr"><div id="evs" role="group" aria-label="Yarışlar"></div><div id="evgo"><div id="evp"></div><div class="seg" id="diff" role="group" aria-label="Zorluk"></div><small id="evdn"></small><button class="main" id="go">Başlat</button></div></div>
+</div></section>
+<section id="hud" class="ui" hidden aria-label="Göstergeler">
+  <div id="hbox"><div id="pos" class="num"></div><div id="lap"></div><ol id="stand"></ol></div>
+  <canvas id="map" aria-hidden="true"></canvas><canvas id="gauge" aria-hidden="true"></canvas>
+  <div id="dr" hidden></div><div id="msg"></div><div id="hflash" hidden></div><div id="hint"></div><div id="hhelp" hidden></div><div id="park" hidden><b>P</b>park et</div><div id="fps" class="num"></div>
+</section>
+<section id="pause" class="ui sheet" hidden role="dialog" aria-label="Menü"><div><h2>Durduruldu</h2>
+  <div class="pact"><button class="main" id="resume">Devam et</button><button id="again">Yeniden başlat</button><button id="quit">Garaja dön</button><p id="pnote" hidden>Oda açık kalır, oyun arkada sürer.</p></div>
+  <div class="pset"><h3>Ayarlar</h3>
+    <div><span class="lb">Görüntü kalitesi</span><div class="seg" id="qual" role="group" aria-label="Görüntü kalitesi"></div></div>
+    <div><span class="lb">Görüntü havası</span><div class="seg" id="dirtq" role="group" aria-label="Görüntü havası"></div></div>
+    <div class="vol"><span class="lb">Ses</span><button id="snd" class="sw2" role="switch" aria-label="Ses"><i></i><span></span></button><input id="sndv" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><output class="num"></output></div>
+    <div class="vol"><span class="lb">Müzik</span><button id="mus" class="sw2" role="switch" aria-label="Müzik"><i></i><span></span></button><input id="musv" type="range" min="0" max="100" step="5" aria-label="Müzik seviyesi"><output class="num"></output></div></div>
+  <div class="keys"><h3>Tuşlar</h3><dl><div><dt>W A S D, oklar</dt><dd>sür</dd></div><div><dt>Boşluk</dt><dd>el freni, drift</dd></div><div><dt>Shift</dt><dd>nitro</dd></div><div><dt>R</dt><dd>yola dön</dd></div><div><dt>C</dt><dd>kamera</dd></div><div><dt>M</dt><dd>manuel vites</dd></div><div><dt>E / Q</dt><dd>vites artır, düşür</dd></div><div><dt>H / F</dt><dd>korna, selektör</dd></div><div><dt>P</dt><dd>boş yere park et</dd></div><div><dt>V</dt><dd>yandaki araca bak</dd></div><div id="konl" hidden><dt>T / Tab</dt><dd>mesaj, oda paneli</dd></div><div><dt>Oyun kolu</dt><dd>tetikler, A el freni, B nitro</dd></div></dl></div>
+</div></section>
+<section id="result" class="ui sheet" hidden role="dialog" aria-label="Yarış sonucu"><div><div id="rn" class="num"></div>
+  <div class="rm"><h2 id="rt"></h2><table id="rb"></table><dl id="rf"></dl><div class="rpay"><dl><dt>Kazanç</dt><dd id="rp" class="num"></dd></dl><dl><dt>Kasan</dt><dd id="rc" class="num"></dd></dl></div><div class="row"><button class="main" id="rg">Garaja dön</button><button id="ra">Tekrar yarış</button></div></div>
+</div></section>
+<div id="toast" role="status" hidden></div><div id="load"><div class="marka" aria-hidden="true"><svg aria-hidden="true"><use href="#yazi"/></svg><span class="serit"><i></i></span></div><div class="ldurum"><h2 id="lt" role="status">Oyun yükleniyor</h2><div id="lbar" role="progressbar" aria-label="Yükleme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><p id="lp"></p><p id="lurl"></p><div class="row"><button class="main" id="lcopy" type="button" hidden>Bağlantıyı kopyala</button><button id="lany" type="button" hidden>Yine de aç</button><button class="main" id="lagain" type="button" hidden>Yenile</button></div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script>{const $=i=>document.getElementById(i),f=m=>{if($('load').hidden)return;$('lt').textContent='Oyun açılamadı';$('lp').textContent='Sayfayı yenile. '+(m?'Hata: '+String(m).slice(0,160):'');$('lbar').hidden=$('lany').hidden=$('lcopy').hidden=true;$('lagain').hidden=false};$('lagain').onclick=()=>location.reload();{const l=$('load');l.offsetWidth;l.style.setProperty('--sure','7s');l.style.setProperty('--p',45);setTimeout(()=>{if(!l.hidden&&!$('lp').textContent&&$('lt').textContent==='Oyun yükleniyor'){$('lp').textContent='Beklenenden uzun sürdü. Bekleyebilir ya da sayfayı yenileyebilirsin.';$('lagain').hidden=false}},25000)}if(window.__ODA)document.documentElement.classList.add('davet');addEventListener('error',e=>{if(e.target===window||e.target.tagName==='SCRIPT')f(e.message)},true);addEventListener('unhandledrejection',e=>f(e.reason?.message))}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "slipside", "version": "1.0.0", "private": true, "type": "module",
+  "scripts": { "build": "node build.mjs", "dev": "npm run build && wrangler dev", "deploy": "npm run build && wrangler deploy", "test": "node test/sunucu/server.mjs" },
+  "dependencies": { "@fontsource/barlow-condensed": "5.3.1", "three": "0.187.0" },
+  "devDependencies": { "esbuild": "0.28.2", "wrangler": "4.177.0", "ws": "8.23.4" }
+}

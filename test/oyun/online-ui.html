@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>online-ui deneme</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap">
+<style>#zemin{position:fixed;inset:0;background:linear-gradient(#1b2630 0 38%,#2c3133 38% 40%,#3b3f3e 40%)}#map{outline:1px dashed #667}#gauge{outline:1px dashed #667}</style></head><body>
+<div id="zemin"></div><section id="hud" class="ui"><canvas id="map"></canvas><canvas id="gauge"></canvas></section><div id="toast" role="status" hidden></div>
+<script type="module">
+// Sahte ağ: net.js sözleşmesinin aynısı. Adres: online-ui.html?status=yerel&rooms=0&players=8&guest=1
+import { newBuild, CARS } from '/js/data.js';
+document.head.append(Object.assign(document.createElement('style'), { textContent: /<style>([\s\S]*?)<\/style>/.exec(await (await fetch('/index.html')).text())[1] }));
+const { createOnlineUi, EMOTES } = await import('/js/online-ui.js'), Q = new URLSearchParams(location.search), log = window.log = [], L = {};
+const NICKS = ['Mehmetcan_34', 'WWWWWWWWWWWWWW', '<img onerror=1', 'Ece', 'Muhteşemsüslü', 'Şükrü Ğ.', 'Kaan', 'Baran'], ids = Object.keys(CARS), cols = ['#9aa3a8', '#0b0d0f', '#b3122a', '#5b2bd6', '#ffb400', '#f2f4f3', '#0f4fa8', '#0e8f5b'];
+const P = (i, o) => ({ peer: 'p' + i, nick: NICKS[i], id: ids[i], b: { ...newBuild(ids[i]), paint: cols[i], front: 2, rear: 2, skirt: 2, wide: 2, spoiler: i % 2 ? 3 : 0, rimSize: 2, hood: 2 }, me: !i, host: false, ready: i % 3 === 0 && i > 0, fin: null, stale: i === 6, ...o });
+const net = window.net = {
+  status: Q.get('status') || 'canli', room: null, on(e, f) { (L[e] ||= []).push(f); return () => { }; }, fire(e, d) { for (const f of L[e] || []) f(d); }, init() { }, profile(p) { log.push(['profile', p.nick]); },
+  list: Q.get('rooms') === '0' ? [] : [['K7M2P', 'Mehmetcan buluşması', 'Mehmetcan_34', 3, 8, 'meet', 'sahil'], ['QX4RT', '<img src=x onerror=alert(', '<b>kötü</b>', 5, 6, 'race', 'katli'], ['WWWWW', 'WWWWWWWWWWWWWWWWWWWWWWWW', 'WWWWWWWWWWWWWW', 8, 8, 'meet', 'antrepo'], ['B9H3N', 'Çekişmesüzgeçlibuluşmaları', 'Muhteşemsüslü', 1, 4, 'meet', 'tepe'], ['Z2C5V', 'Gece sürüşü', 'Ece', 2, 8, 'race', 'sahil'], ['F6D8J', 'Rıhtımda toplanıyoruz', 'Baran', 7, 8, 'meet', 'iskele'], ['T3Y7U', 'Yan yana', 'Kaan', 4, 5, 'meet', 'sahil']].map(([code, name, host, n, max, mode, place]) => ({ code, name, host, n, max, mode, place })), rooms() { return this.list; },
+  mk(o) { const g = Q.get('guest') === '1' && !o.test, n = +(Q.get('players') || 8); this.room = { code: 'K7M2P', name: 'Oda', open: true, max: 8, collide: false, mode: 'meet', place: 'sahil', race: { n: 0, route: 'merkez', laps: 2, state: 'done', at: 0 }, isHost: !g, players: Array.from({ length: n }, (_, i) => P(i, { host: i === (g ? 1 : 0) })), ...o }; this.room.me = this.room.players[0]; this.room.players[0].nick = prof.nick; this.fire('room'); },
+  wait: +(Q.get('wait') || 60), async create(o) { log.push(['create', o]); await new Promise(r => setTimeout(r, this.wait)); if (window.failNext) { window.failNext = 0; throw new Error('Bağlantı yok'); } this.mk(o); return 'K7M2P'; },
+  async join(c) { log.push(['join', c]); await new Promise(r => setTimeout(r, this.wait)); const r = this.list.find(q => q.code === c); if (!r) throw new Error('Oda bulunamadı'); if (r.n >= r.max) throw new Error('Oda dolu'); this.mk({ code: c, name: r.name, place: r.place, max: 8 }); return true; },
+  leave() { log.push(['leave']); this.room = null; this.fire('room'); }, set(p) { log.push(['set', p]); Object.assign(this.room, p); this.fire('room'); }, startRace(o) { log.push(['startRace', o]); this.room.mode = 'race'; this.room.race = { n: this.room.race.n + 1, ...o, state: 'countdown', at: 0 }; this.fire('room'); }, endRace() { log.push(['endRace']); this.room.mode = 'meet'; this.fire('room'); },
+  ready(v) { log.push(['ready', v]); this.room.me.ready = v; this.fire('room'); }, emote(i) { log.push(['emote', i]); this.fire('emote', { peer: 'p0', id: i }); }
+};
+const prof = window.prof = { nick: Q.get('nick') ?? 'Mehmetcan_34', id: 'volken', b: newBuild('volken') };
+let tt; const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2200); };
+window.leak = []; window.ui = createOnlineUi({ net, toast, sound: { ui() { } }, getProfile: () => prof, setNick: n => { prof.nick = n; log.push(['setNick', n]); }, ...Object.fromEntries(['onEnterRoom', 'onLeaveRoom', 'onStartRace', 'onClose', 'onGarage'].map(k => [k, v => log.push([k, v])])) });
+addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT') leak.push(e.code); }); // input.js'in yerini tutar
+window.near = i => ({ peer: 'p' + i, nick: net.room.players[i].nick, id: net.room.players[i].id, b: net.room.players[i].b, style: 1240 }); window.EMOTES = EMOTES;
+await document.fonts.ready; await new Promise(r => { const f = () => document.querySelector('[data-online]') ? r() : setTimeout(f, 20); f(); }); ui.open(); window.ready = 1;
+</script></body></html>

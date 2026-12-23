@@ -1,0 +1,27 @@
+// Gerçek sunucuya (wrangler dev) karşı deneme: node test/server.mjs [ws://adres]
+import WS from 'ws';
+const base = process.argv[2] || 'ws://127.0.0.1:8799', origin = base.replace(/^ws/, 'http'), socks = [];
+globalThis.WebSocket = class extends WS { constructor(u) { super(u, { origin }); this.own = globalThis.cur; socks.push(this); } }; globalThis.addEventListener ||= () => { }; globalThis.removeEventListener ||= () => { }; globalThis.document ||= { hidden: false };
+const { Net } = await import('../../site/js/net.js'), { newBuild } = await import('../../site/js/data.js'), wait = ms => new Promise(r => setTimeout(r, ms)), ok = (c, m) => { console.log(c ? 'tamam ' : 'HATA  ', m); if (!c) process.exitCode = 1; };
+const mk = (nick, id = 'tenkai') => { const n = globalThis.cur = new Net(); n.profile({ nick, id, b: newBuild(id) }); n.init({ server: base }); return n; }, until = async (f, ms = 6000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) return false; await wait(20); } return true; };
+const st = (x, z, vx = 0) => ({ x, y: 1, z, h: 0, p: 0, q: 0, vx, vz: 0, r: 0, steer: 0, rpm: 900, nl: 0, st: 0, spin: 0, flags: 0 });
+const A = mk('Emre'), B = mk('Ayla', 'piko'), C = mk('Can', 'bastion'); ok(await until(() => [A, B, C].every(n => n.status === 'canli')), 'üç istemci bağlandı');
+globalThis.cur = A; const code = await A.create({ name: 'Deneme', place: 'sahil' }); ok(await until(() => B.rooms().some(r => r.code === code)), 'açık oda listede');
+globalThis.cur = B; await B.join(code); ok(await until(() => A.room.players.length === 2 && B.room.players.length === 2), 'B katıldı'); ok(B.room.players.find(p => p.host).nick === 'Emre' && A.room.players.find(p => !p.me).id === 'piko', 'ad, araç ve oda sahibi doğru');
+let x = 90, mv = setInterval(() => { x += .32; A.send(st(x, 540, 20)); }, 16); await wait(2500); const s = B.sample(A.room.me); ok(s && Math.abs(s.x - x) < 8, `konum akıyor, gecikme ${s ? ((x - s.x) / 20 * 1000).toFixed(0) : '-'} ms`);
+// A'nın bağlantısı kesilir, kendisi geri gelir
+const was = A.room.me; for (const w of socks.slice(0)) if (w.url.includes('gh-') && w.own === A) w.terminate(); await wait(3500); ok(A.room && A.room.players.length === 2 && B.room.players.some(p => p.peer === was), 'kopan oyuncu aynı kimlikle geri geldi'); ok(A.room.isHost, 'oda sahibi değişmedi'); clearInterval(mv);
+A.startRace({ route: 'liman', laps: 1 }); ok(await until(() => B.room.race?.state === 'countdown' || B.room.race?.state === 'run'), 'yarış herkese ulaştı'); A.finish(50000); B.finish(51000); ok(await until(() => B.room.mode === 'meet' && B.room.race.state === 'done'), 'yarış bitti');
+await C.join(code); ok(await until(() => A.room.players.length === 3), 'C sonradan katıldı'); let e = ''; try { await mk('Yok').join('ZZZZZ'); } catch (q) { e = q.message; } ok(/Bağlantı|bulunamadı/.test(e), 'olmayan oda: ' + e);
+A.leave(); ok(await until(() => B.room.isHost || C.room.isHost, 9000), 'sahip çıkınca devredildi');
+// kötü niyetli istekler
+const raw = (p, o = { origin }) => new Promise(r => { const w = new WS(base + p, o); let got = []; w.on('message', m => got.push(String(m))); w.on('open', () => r({ w, got })); w.on('error', e => r({ err: e.message })); w.on('unexpected-response', (_, q) => r({ err: q.statusCode })); }), K = 'b'.repeat(24);
+ok((await raw(`/ws/lobi?k=${K}`, { origin: 'https://kotu.example' })).err === 403, 'yabancı site reddedildi'); ok((await raw(`/ws/lobi?k=${K}`, {})).err === 403, 'kaynaksız istek reddedildi'); ok((await raw('/ws/../x')).err !== undefined, 'hatalı yol'); ok((await raw(`/ws/lobi?k=<b>`)).err === 400, 'hatalı kimlik');
+const closed = w => new Promise(r => { if (w.readyState === 3) r('kapalı'); w.on('close', c => r(c)); setTimeout(() => r('açık'), 3000); }), room = 'gh-' + code.toLowerCase();
+{ const before = B.room.players.length, q = await raw(`/ws/${room}?id=${B.room.me}&k=${K}`); q.w.send(JSON.stringify({ d: { o: { e: 999999, r: 1, n: 'CALINDI', o: true, c: true, x: 2, x: 8, p: 'sahil', m: 'meet' }, i: { n: 'Kotu', b: '', j: 0 }, h: 'x' }, f: 1 })); await wait(2500); ok(B.room && C.room && [B, C].filter(n => n.room.isHost).length === 1 && B.room.name === 'Deneme', 'oda ele geçirilemedi, kimse atılmadı'); q.w.close(); await wait(300); }
+{ const q = await raw(`/ws/${room}?k=${K}`); q.w.send(JSON.stringify({ d: { s: 'x'.repeat(5000) } })); ok(await closed(q.w) === 1008, 'büyük ileti kapatıldı'); }
+{ const q = await raw(`/ws/${room}?k=${K}`); for (let i = 0; i < 400; i++) q.w.send('{"d":{"h":"a"}}'); ok(await closed(q.w) === 1008, 'ileti yağmuru kapatıldı'); }
+{ const q = await raw(`/ws/${room}?k=${K}`), r = await raw(`/ws/${room}?k=${'c'.repeat(32)}`); q.w.send('{"d":{"__proto__":{"a":1},"kotu":1,"h":"tamam"}}'); await wait(400); const m = r.got.filter(g => g.includes('"u"') && g.includes('tamam')); ok(m.length && !m.join().includes('kotu'), 'tanınmayan alan iletilmedi'); q.w.send('bozuk{'); ok(await closed(q.w) === 1008, 'bozuk ileti kapatıldı'); r.w.close(); }
+{ const l = []; for (let i = 0; i < 14; i++) l.push(await raw(`/ws/${room}?k=${String.fromCharCode(97 + i).repeat(32)}`)); await wait(500); ok(l.some(q => q.w.readyState > 1), 'oda bağlantı sınırı çalışıyor'); l.forEach(q => q.w.close()); }
+// uyku: lobi 15 sn sessiz kalır, sonra gelen kartları görür
+await wait(15000); const D = mk('Deniz'); ok(await until(() => D.rooms().some(r => r.code === code), 9000), 'sessizlikten sonra oda listesi duruyor'); process.exit();
