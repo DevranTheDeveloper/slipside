@@ -90,7 +90,7 @@ export class Smoke extends Pass {
     this.live = j; this.g.instanceCount = j; this.enabled = j > 0; for (const k of ['A', 'B', 'C']) this.g.attributes[k].needsUpdate = true;
   }
   view(cam, dist) { this.cam = cam; this.m.uniforms.zr.value = dist; const L = this.q.material.uniforms.L.value; L.set(-.34, .80, .30).normalize().transformDirection(cam.matrixWorldInverse); L.z = Math.max(L.z, .28); L.normalize(); const s = Math.floor(this.time * 14) / 14; this.m.uniforms.st.value = s; this.q.material.uniforms.st.value = s % 50; }
-  render(renderer, write, read) {
+  render(renderer, write, read) { read = this.src || read;
     const U = this.m.uniforms, c = this.cam, old = renderer.autoClear; U.tDepth.value = read.depthTexture; U.nf.value.set(c.near, c.far); U.res.value.set(this.rt.width, this.rt.height); renderer.getClearColor(this.cc ||= new THREE.Color()); const ca = renderer.getClearAlpha(); renderer.setClearColor(0, 0); renderer.autoClear = false; renderer.setRenderTarget(this.rt); renderer.clear(true, false, false); renderer.render(this.sc, c); renderer.setClearColor(this.cc, ca);
     const V = this.q.material.uniforms; V.t.value = read.texture; V.px.value.set(1 / this.rt.width, 1 / this.rt.height); renderer.setRenderTarget(this.renderToScreen ? null : write); this.q.render(renderer); renderer.autoClear = old;
   }
