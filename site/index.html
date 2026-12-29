@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Slipside</title>
-<meta name="description" content="Tarayıcıda oynanan sokak yarışı oyunu. Arabanı topla, otoparkta arkadaşlarınla buluş, gece sokaklarında yarış. Kurulum ve üyelik yok.">
+<meta name="description" content="Tarayıcıda oynanan sokak yarışı oyunu. Arabanı topla, otoparkta arkadaşlarınla buluş, gece sokaklarında yarış. Kurulum ve üyelik yok, telefonda da oynanır.">
 <meta name="theme-color" content="#07090b">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2307090b' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23c6ff3d' d='M23.6 26.4L21.1 28.5L8.6 28.5L9.2 24.6L10.7 23.4L17.2 23.4L18.3 22.5L18.5 21.4L24.5 21.4ZM7.5 16.0L9.4 5.6L11.8 3.5L24.4 3.5L23.7 7.4L22.3 8.6L15.8 8.6L14.7 9.5L14.0 13.5L20.6 13.5L22.3 15.6L21.6 19.1L15.6 19.1L15.8 18.1L9.2 18.1Z'/%3E%3C/svg%3E">
 <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Slipside">
-<meta property="og:title" content="Slipside"><meta property="og:description" content="Arabanı topla, otoparkta arkadaşlarınla buluş, gece sokaklarında yarış. Bilgisayarda, tarayıcıda oynanır.">
-<meta property="og:image" content="img/kapak.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gece otoparkta yan yana duran üç modifiye araba">
+<meta property="og:title" content="Slipside"><meta property="og:description" content="Arabanı topla, otoparkta arkadaşlarınla buluş, gece sokaklarında yarış. Telefonda ve bilgisayarda, tarayıcıda oynanır.">
+<meta property="og:image" content="img/kapak.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gece ıslak sokakta üç modifiye araba">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="img/kapak.jpg">
 <meta name="claude:search" content="Slipside, tarayıcıda oynanan 3D araç modifiye ve sokak yarışı oyunu. Oyuncu garajda performans ve görünüm parçaları takar, karanlık arka sokaklarda ve liman sahasında yapay zekâ rakiplerle yarışır, drift atar, para kazanır ve araç buluşmasında arabasını sergiler. Arcade drift, tuning, street racing, car modification game.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Slipside"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap">
 <style>
 /* Palet: asfalt siyahı, fosforlu lime (seçim), sodyum turuncusu (uyarı/para), buz beyazı metin */
@@ -32,6 +34,7 @@ h1,h2{margin:0;font-style:italic;font-weight:700;line-height:.95}.num{font-varia
 <link rel="stylesheet" href="css/select.css">
 <link rel="stylesheet" href="css/hud.css">
 <link rel="stylesheet" href="css/title.css">
+<link rel="stylesheet" href="css/mobile.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="yazi" viewBox="0 0 3224 700"><path fill-rule="evenodd" d="M0 700L19 592L59 558L241 558L272 532L279 488L447 488L420 642L352 700ZM675 488L663 558L761 558L789 592L770 700L528 700L480 642L507 488ZM1002 700L834 700L871 488L1039 488ZM1236 700L1068 700L1105 488L1273 488ZM113 58L181 0L533 0L514 108L474 142L292 142L262 168L242 280L426 280L474 338L453 458L285 458L293 408L109 408L62 350ZM577 0L745 0L665 458L497 458ZM921 0L1089 0L1009 458L841 458ZM1415 428L1226 428L1221 458L1053 458L1133 0L1490 0L1538 58L1483 370ZM1328 296L1355 142L1276 142L1249 296ZM1553 700L1572 592L1612 558L1794 558L1825 532L1832 488L2000 488L1973 642L1905 700ZM2203 700L2035 700L2072 488L2240 488ZM2482 488L2470 558L2559 558L2571 488L2739 488L2715 626L2628 700L2277 700L2314 488ZM2971 558L3223 558L3198 700L2778 700L2815 488L2983 488ZM1582 58L1650 0L2002 0L1983 108L1943 142L1761 142L1731 168L1711 280L1895 280L1943 338L1922 458L1754 458L1762 408L1578 408L1531 350ZM2046 0L2214 0L2134 458L1966 458ZM2401 142L2346 458L2178 458L2258 0L2609 0L2670 74L2603 458L2435 458L2490 142ZM2727 0L3087 0L3068 108L3028 142L2870 142L2846 280L2998 280L2975 408L2823 408L2815 458L2647 458Z"/></symbol></svg>
@@ -47,6 +50,7 @@ h1,h2{margin:0;font-style:italic;font-weight:700;line-height:.95}.num{font-varia
     <div id="dcare" class="row" hidden><button id="dyeni" type="button">Yeni oda kur</button><button id="dyenile" type="button" hidden>Yenile</button><button id="dgaraj" type="button">Garaja gir</button></div>
     <button id="dana" type="button">Odaya girmeden devam et</button></form>
   <footer><p><span><b>W A S D</b> sürer</span><span><b>Boşluk</b> el freni</span><span><b>Shift</b> nitro</span></p><small>Şehrin yol düzeni Karaköy ve Galata'dan esinlendi. Harita referansı: © OpenStreetMap katkıcıları</small></footer>
+  <div id="tipucu" hidden><p><b>Tam ekran oyna</b> Safari'de Paylaş'a bas, "Ana Ekrana Ekle"yi seç.</p><button type="button" aria-label="Kapat">Tamam</button></div>
 </section>
 <section id="garage" class="ui" hidden aria-label="Garaj">
   <header id="ghead"><button id="gchange" class="mod">Araç değiştir</button><h2 id="cname"></h2><dl id="cfacts"></dl><p id="cdesc"></p></header>
@@ -77,6 +81,7 @@ h1,h2{margin:0;font-style:italic;font-weight:700;line-height:.95}.num{font-varia
     <div><span class="lb">Görüntü havası</span><div class="seg" id="dirtq" role="group" aria-label="Görüntü havası"></div></div>
     <div class="vol"><span class="lb">Ses</span><button id="snd" class="sw2" role="switch" aria-label="Ses"><i></i><span></span></button><input id="sndv" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><output class="num"></output></div>
     <div class="vol"><span class="lb">Müzik</span><button id="mus" class="sw2" role="switch" aria-label="Müzik"><i></i><span></span></button><input id="musv" type="range" min="0" max="100" step="5" aria-label="Müzik seviyesi"><output class="num"></output></div></div>
+  <div class="pset" id="tset"></div>
   <div class="keys"><h3>Tuşlar</h3><dl><div><dt>W A S D, oklar</dt><dd>sür</dd></div><div><dt>Boşluk</dt><dd>el freni, drift</dd></div><div><dt>Shift</dt><dd>nitro</dd></div><div><dt>R</dt><dd>yola dön</dd></div><div><dt>C</dt><dd>kamera</dd></div><div><dt>M</dt><dd>manuel vites</dd></div><div><dt>E / Q</dt><dd>vites artır, düşür</dd></div><div><dt>H / F</dt><dd>korna, selektör</dd></div><div><dt>P</dt><dd>boş yere park et</dd></div><div><dt>V</dt><dd>yandaki araca bak</dd></div><div id="konl" hidden><dt>T / Tab</dt><dd>mesaj, oda paneli</dd></div><div><dt>Oyun kolu</dt><dd>tetikler, A el freni, B nitro</dd></div></dl></div>
 </div></section>
 <section id="result" class="ui sheet" hidden role="dialog" aria-label="Yarış sonucu"><div><div id="rn" class="num"></div>

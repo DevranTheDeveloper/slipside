@@ -1,0 +1,6 @@
+// Otomatik kalite denetimi: benzetilmiş ekran kartlarında kademe seçimi. node test/oyun/kalite.mjs
+import { Auto } from '../../site/js/quality.js'; import assert from 'assert';
+const run = (cost, sec, o = {}, vs = 60) => { const a = new Auto(4, { start: 1, low: 50, high: 56, down: 2, up: 8, ...o }); let t = 0, ch = 0; const seen = []; while (t < sec) { const ms = Math.max(1000 / vs, Math.ceil(cost(a.i, t) / (1000 / vs) - 1e-6) * 1000 / vs), d = ms / 1000; t += d; if (a.step(d)) { ch++; seen.push(a.i); } } return { i: a.i, ch, seen, cap: a.cap }; };
+let r = run(() => 9, 60); assert.equal(r.i, 0, 'güçlü cihaz en iyiye çıkar'); r = run(i => [40, 30, 22, 12][i], 120); assert.equal(r.i, 3, 'zayıf cihaz iner'); assert(r.ch <= 8, 'gidip gelmez ' + r.ch);
+r = run(i => [20, 14, 11, 8][i], 600); assert(r.ch <= 10, 'sınırda salınmaz ' + r.ch); r = run(() => 9, 90, {}, 30); assert(r.cap && r.i <= 1, 'düşük güç modunda (30) kalite boşa düşmez ' + JSON.stringify(r)); r = run((i, t) => t < 30 ? [40, 30, 22, 12][i] : 9, 200); assert(r.i <= 1, 'rahatlayınca geri çıkar ' + r.i); console.log('kalite denetimi tamam');
+r = run(i => [900, 600, 300, 100][i], 60); assert.equal(r.i, 3, 'çok yavaş cihaz da iner'); console.log('ağır cihaz tamam');

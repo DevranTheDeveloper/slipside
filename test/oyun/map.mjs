@@ -1,4 +1,4 @@
-import fs from 'fs'; import * as M from '../site/js/map.js'; import * as T from '../site/js/track.js';
+import fs from 'fs'; import * as M from '../../site/js/map.js'; import * as T from '../../site/js/track.js';
 const s=1,W=M.W,H=M.D+20,b=Buffer.alloc(W*H*3);const put=(x,z,c)=>{x|=0;z|=0;if(x>=0&&z>=0&&x<W&&z<H)b.set(c,(z*W+x)*3)};
 for(let z=0;z<H;z++)for(let x=0;x<W;x++){const e=M.kerbD(x,z),d=M.wallD(x,z),h=M.hill(x,z)*6;put(x,z,e<0?(M.cobble(x,z)>.5?[120,110,90]:[70,70,75]):d<0?[150,150,140]:M.sea(x,z)?[20,40,70]:[40+h,60+h*.6,40])}
 for(const p of T.parked)for(let a=-2;a<3;a++)put(p.x+Math.cos(p.h)*a,p.z+Math.sin(p.h)*a,[255,220,0]);for(const g of T.groups)put(g.x,g.z,[255,0,255]);

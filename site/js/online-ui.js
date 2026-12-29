@@ -17,7 +17,7 @@ export const EMOTES = [
   ['Görüşürüz', 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9']
 ].map(([text, d], id) => ({ id, text, d }));
 
-const STATUS = { baglaniyor: 'Bağlanıyor', canli: 'Bağlı', yerel: 'Yalnızca bu bilgisayardaki sekmeler', yok: 'Bağlantı yok' };
+const STATUS = { baglaniyor: 'Bağlanıyor', canli: 'Bağlı', yerel: 'Yalnızca bu cihazdaki sekmeler', yok: 'Bağlantı yok' };
 const RACES = ['merkez', 'halic', 'liman']; export const PLACE = Object.fromEntries(LOTS.map(l => [l.id, l.name])); const SHORT = Object.fromEntries(LOTS.map(l => [l.id, l.name.split(' ')[0]]));
 const ORDER = ['tepe', 'antrepo', 'katli', 'iskele', 'sahil'];
 const NICK_BAD = /[^\p{L}\p{N} ._-]/gu, cut = (t, n) => String(t ?? '').slice(0, n), int = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v) || 0));
@@ -136,7 +136,7 @@ export function createOnlineUi({ net, toast = () => { }, sound, getProfile, setN
   const feedB = h('div', { class: 'on-feed', role: 'log', 'aria-live': 'polite' }), ban = h('p', { class: 'on-ban', role: 'status', hidden: true });
   const nN = h('b'), nC = h('span'), nS = h('b', { class: 'num' }), nP = h('ul'), nearB = h('div', { class: 'on-near', hidden: true }, h('div', null, h('div', null, nN, nC), h('div', { class: 'on-ns' }, nS, h('span', null, 'tarz puanı'))), nP);
   const legend = h('p', { class: 'on-leg' }, [['H', 'korna'], ['F', 'selektör'], ['T', 'mesaj'], ['V', 'araca bak'], ['P', 'park et'], ['Tab', 'oda']].map(([k, t]) => h('span', null, h('b', null, k), ' ' + t)));
-  const wheel = h('div', { class: 'on-wheel', role: 'group', 'aria-label': 'Hazır mesajlar', hidden: true }, h('p', null, '1–8 veya tıkla'), EMOTES.map((e, i) => { const a = i / 8 * Math.PI * 2 - Math.PI / 2; return h('button', { type: 'button', style: `--x:${Math.cos(a).toFixed(3)};--y:${Math.sin(a).toFixed(3)}`, onclick: () => say(i), onpointerenter: () => { over = i; }, onpointerleave: () => { if (over === i) over = -1; } }, h('kbd', null, String(i + 1)), icon(e.d), h('span', null, e.text)); }));
+  const wheel = h('div', { class: 'on-wheel', role: 'group', 'aria-label': 'Hazır mesajlar', hidden: true }, h('p', null, h('span', { class: 'tusla' }, '1–8 veya tıkla'), h('span', { class: 'dokun' }, 'Mesaj seç')), EMOTES.map((e, i) => { const a = i / 8 * Math.PI * 2 - Math.PI / 2; return h('button', { type: 'button', style: `--x:${Math.cos(a).toFixed(3)};--y:${Math.sin(a).toFixed(3)}`, onclick: () => say(i), onpointerenter: () => { over = i; }, onpointerleave: () => { if (over === i) over = -1; } }, h('kbd', null, String(i + 1)), icon(e.d), h('span', null, e.text)); }));
   const cCode = h('b', { class: 'on-code num' }), cLink = h('span', { class: 'on-link' }), cCopy = h('button', { type: 'button', class: 'main', onclick: e => { copy(cCopy, SITE ? cLink : cCode); if (e.detail) cCopy.blur(); } }, COPY);
   const card = h('div', { class: 'on-cagir', role: 'group', 'aria-label': 'Davet', hidden: true }, h('div', { class: 'on-ch' }, h('h3', null, 'Arkadaşlarını çağır'), h('button', { type: 'button', 'aria-label': 'Daveti kapat', onclick: () => { sfx(); invite(false); } }, icon('M5 5l14 14M19 5 5 19'))), cCode, SITE ? cLink : h('p', null, 'Online ekranında bu kodu yazan odana girer.'), h('div', { class: 'on-cb' }, cCopy, canShare && h('button', { type: 'button', onclick: share }, 'Paylaş')));
   function invite(v) { const r = net.room; v = !!v && !!r; if (v) { text(cCode, r.code); text(cLink, link(r.code).replace(/^https?:\/\//, '')); } if (!v && card.contains(document.activeElement)) document.activeElement.blur(); hide(card, !v); }
@@ -280,7 +280,7 @@ export function createOnlineUi({ net, toast = () => { }, sound, getProfile, setN
   full.addEventListener('keydown', e => e.stopPropagation()); res.addEventListener('keydown', e => e.stopPropagation());
   pan.addEventListener('keyup', e => { if (e.code === 'Space') e.preventDefault(); });
   addEventListener('keyup', e => { if (e.code !== 'KeyT' || !tDown) return; const held = performance.now() - tDown > 300; tDown = 0; if (held && !wheel.hidden) over >= 0 ? say(over) : closeWheel(); }, true);
-  addEventListener('blur', () => { tDown = 0; closeWheel(); });
+  addEventListener('blur', () => { tDown = 0; closeWheel(); }); addEventListener('pointerdown', e => { if (!wheel.hidden && e.pointerType === 'touch' && !wheel.contains(e.target)) closeWheel(); });
 
   // ---------- yarış sonucu ----------
   // rows: [{ nick, id, ms, me }]. ms sayı: bitirdi, null: bitiremedi, undefined: hâlâ yolda. rows null ise kapanır; tekrar çağrılırsa tablo tazelenir.
@@ -297,5 +297,5 @@ export function createOnlineUi({ net, toast = () => { }, sound, getProfile, setN
   if (SITE) net.on('room', () => { const r = net.room, want = r && !r.test ? link(r.code) : location.origin + '/'; if (want && location.origin + location.pathname !== want) try { history.replaceState(null, '', want + location.search); } catch { } }); // yenileyince aynı odanın daveti açılır
   net.on('joined', p => { if (net.room && inGame) feed(`${cut(p?.nick, 14) || 'Misafir'} geldi`); }); net.on('left', p => { if (net.room && inGame) feed(`${cut(p?.nick, 14) || 'Misafir'} ayrıldı`); });
   sync();
-  return { open, close, get isOpen() { return !!screen; }, get panelOpen() { return panelOn; }, showRoomPanel, hudUpdate, setInGame(v) { inGame = !!v; hud(); }, results, banner, feed, el: root };
+  return { open, close, get isOpen() { return !!screen; }, get panelOpen() { return panelOn; }, showRoomPanel, toggleWheel() { if (hudB.hidden) return; sfx(); tDown = 0; if (wheel.hidden) wheel.hidden = false; else closeWheel(); }, hudUpdate, setInGame(v) { inGame = !!v; hud(); }, results, banner, feed, el: root };
 }

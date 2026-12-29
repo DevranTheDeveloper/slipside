@@ -128,7 +128,7 @@ export class Car {
 }
 export function collide(A, B) {
   if (Math.abs((A.y ?? 0) - (B.y ?? A.y ?? 0)) > 2) return;
-  if (Math.hypot(A.x - B.x, A.z - B.z) > 5) return;
+  if (Math.hypot(A.x - B.x, A.z - B.z) > 6.2) return;
   for (const [ax, az] of A.ends()) for (const [bx, bz] of B.ends()) {
     let nx = A.x + ax - B.x - bx, nz = A.z + az - B.z - bz; const d = Math.hypot(nx, nz);
     if (d > 1.8 || d < 1e-4) continue; nx /= d; nz /= d; const p = (1.8 - d) / 2;

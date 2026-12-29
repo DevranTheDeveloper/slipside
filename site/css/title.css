@@ -9,7 +9,7 @@
 .davet #title .serit{width:calc(100vw - 2*var(--px) - 3.42em - 142px)}
 
 /* yükleme: şerit dolar. İki ters kaydırma yalnızca transform kullanır, sayfa meşgulken de akar. */
-#load{position:fixed;inset:0;background:var(--bg);z-index:5}
+#load{position:fixed;inset:0;background:linear-gradient(90deg,rgba(7,9,11,.86),rgba(7,9,11,.35) 60%,rgba(7,9,11,.7)),url(../img/acilis.jpg) 60% 60%/cover var(--bg);z-index:5}
 #load .serit::before{opacity:.17}#load .serit i{position:absolute;inset:0;overflow:hidden;transform:translateX(calc(-100% + var(--p,0)*1%));transition:transform var(--sure,1s) cubic-bezier(.2,.7,.3,1)}#load .serit i::before{transform:translateX(calc(100% - var(--p,0)*1%));transition:inherit}
 #load .serit{width:calc(100vw - var(--px) - 3.42em + 1px)}
 .ldurum{position:absolute;left:var(--px);bottom:clamp(24px,8vh,84px);width:min(34em,calc(100% - 2*var(--px)));display:grid;gap:14px;justify-items:start}

@@ -5,6 +5,7 @@ import { spec } from './data.js';
 import { ground } from './map.js';
 import { spots } from './track.js';
 import { buildCar } from './carmesh.js';
+import { lighten } from './lighten.js';
 import { Wings } from './fx.js';
 
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => v < a ? a : v > b ? b : v, FAR = 330;
@@ -37,7 +38,7 @@ const key = p => p.id + JSON.stringify(p.b);
 export class Remotes {
   constructor(net, snd, words) { this.net = net; this.snd = snd; this.words = words; }
   make(r, p, city) {
-    const car = new Car(spec(p.id, p.b)); car.reset(0, 0, 0, 0); const mesh = buildCar(p.id, p.b, { driver: true, grime: true }); mesh.root.visible = false; city.add(mesh.root);
+    const car = new Car(spec(p.id, p.b)); car.reset(0, 0, 0, 0); const mesh = lighten(buildCar(p.id, p.b, { driver: true, grime: true })); mesh.root.visible = false; city.add(mesh.root);
     const o = { car, mesh, net: p.peer, key: 'n' + p.peer, cid: p.id, name: p.nick, bk: key(p), me: false, inp: noInput(), drv: null, li: 0, prog: 0, roll: 0, pitch: 0, spin: 0, fin: 0, live: false, susp: p.b.susp }; o.wings = new Wings(mesh.root); o.wings.m.uniforms.c.value.set(p.b.nitroColor); o.neon = p.b.neon ? new THREE.Color(p.b.neonColor).toArray().map(v => v * .5) : null;
     o.tag = nameTag(p.nick); mesh.root.add(o.tag); r.cars.splice(r.cars.length - 1, 0, o); return o;                 // oyuncu hep sonda
   }

@@ -1,6 +1,5 @@
-// Oyundan önce çalışan kapı: yükleme çubuğu, WebGL2 denetimi, dokunmatik cihaz uyarısı.
+// Oyundan önce çalışan kapı: yükleme çubuğu, WebGL2 denetimi, görüntü kaybı bildirimi.
 // main.js bunu ilk sırada içe aktarır; buradaki bekleme bitmeden ağır kısım (çizici, şehir) başlamaz.
-import { link, copyText } from './link.js';
 const $ = i => document.getElementById(i), root = document.documentElement;
 root.classList.toggle('davet', !!window.__ODA);
 // Aşamalar: gerçek adımlar; sıradaki adım sürerken şerit o adımın sonuna doğru akar.
@@ -13,14 +12,9 @@ export function stage(k) {
 function stop(title, body) { clearTimeout(timer); $('lt').textContent = title; $('lp').textContent = body; $('lbar').hidden = true; }
 
 const gl2 = () => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false; } };
-const touchOnly = () => (navigator.maxTouchPoints || 0) > 0 && matchMedia('(any-pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
-
-if (touchOnly()) {
-  stop('Şimdilik bilgisayarda oynanıyor', 'Bağlantıyı bilgisayarında aç. Oyun klavye ya da oyun kolu istiyor.');
-  const c = $('lcopy'), url = window.__SITE ? link(window.__ODA) || location.origin : ''; c.hidden = !url; $('lany').hidden = false; if (url) { $('lurl').textContent = url.replace(/^https?:\/\//, ''); c.onclick = async () => { c.textContent = await copyText(url) ? 'Kopyalandı' : 'Kopyalanamadı'; setTimeout(() => c.textContent = 'Bağlantıyı kopyala', 1800); }; }
-  await new Promise(r => $('lany').onclick = r); c.hidden = $('lany').hidden = true; $('lurl').textContent = ''; $('lbar').hidden = false;
-}
 if (!gl2()) {
   stop('Tarayıcın 3B çizimi açamadı', 'Oyun WebGL2 istiyor. Tarayıcını güncelle, ayarlardan donanım hızlandırmayı aç, sonra sayfayı yenile.'); $('lagain').hidden = false; await new Promise(() => { });
 }
+// Telefon arkadayken tarayıcı ekran kartı belleğini geri alabilir; o zaman çizim durur.
+$('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); $('load').hidden = false; stop('Görüntü durdu', 'Cihaz oyunun belleğini geri aldı. Kaydın duruyor, sayfayı yenileyip devam edebilirsin.'); $('lagain').hidden = false; });
 stage('oyun');

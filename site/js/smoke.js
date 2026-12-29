@@ -7,8 +7,9 @@ const R = Math.random, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const NOISE = `float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}`;
 
 export class Smoke extends Pass {
-  constructor(N = 1500) {
-    super(); this.N = N; this.p = [...Array(N)].map(() => ({ l: 0 })); this.i = 0; this.time = 0; this.live = 0; this.scale = .5; this.light = null; this.wheel = new Map(); this.enabled = false; this.needsSwap = true;
+  // lite: telefonda daha az parçacık ve daha ucuz gürültü
+  constructor(N = 1500, lite = false) {
+    super(); this.N = N; this.rate = lite ? .55 : 1; this.fat = lite ? 1.14 : 1; this.p = [...Array(N)].map(() => ({ l: 0 })); this.i = 0; this.time = 0; this.live = 0; this.scale = .5; this.light = null; this.wheel = new Map(); this.enabled = false; this.needsSwap = true;
     const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); for (const k of ['A', 'B', 'C']) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4).setUsage(THREE.DynamicDrawUsage));
     // A: konum, boy · B: yoğunluk, dönüş, tohum, seri tonu · C: üzerine düşen ışık (rgb), yatıklık
     this.rt = new THREE.WebGLRenderTarget(4, 4, { count: 2, type: THREE.HalfFloatType, depthBuffer: false }); this.rt.textures.forEach(t => { t.minFilter = t.magFilter = THREE.LinearFilter; });
@@ -19,11 +20,11 @@ export class Smoke extends Pass {
       void main(){float r0=length(u);if(r0>1.18||vz<.5)discard;float cr=cos(b.y),sr=sin(b.y);mat2 M=mat2(cr,sr,-sr,cr);vec2 p=M*u;float s=b.z;
         // karnabahar kenarı: iki ölçekli yumrular, zamanla içe doğru döner
         // mutlak değerli gürültü: dışa yuvarlak, içe keskin girinti
-        float n1=abs(n(p*1.9+s+vec2(0.,st*.20))*2.-1.),n2=abs(n(p*3.9-s*1.7+vec2(st*.32,0.))*2.-1.),n3=abs(n(p*8.+s*2.3-vec2(st*.5,0.))*2.-1.);float lump=(n1-.42)*.50+(n2-.42)*.30+(n3-.42)*.13;float r=r0-lump*smoothstep(.1,.8,r0);
+        float n1=abs(n(p*1.9+s+vec2(0.,st*.20))*2.-1.),n2=abs(n(p*3.9-s*1.7+vec2(st*.32,0.))*2.-1.),n3=${lite ? '.42' : 'abs(n(p*8.+s*2.3-vec2(st*.5,0.))*2.-1.)'};float lump=(n1-.42)*.50+(n2-.42)*.30+(n3-.42)*.13;float r=r0-lump*smoothstep(.1,.8,r0);
         float f=1.-r;if(f<=0.)discard;float hz=sqrt(max(0.,1.-min(1.,r*r)));float z=vz-hz*sz*.75;
         float d=texture(tDepth,gl_FragCoord.xy/res).r;float sc=nf.x*nf.y/(nf.y-d*(nf.y-nf.x));
         float w=smoothstep(0.,.55,f)*b.x*clamp((sc-z)/(sz*.42+.03),0.,1.)*smoothstep(1.1,3.2,vz);if(w<.002)discard;
-        float e=.07;vec2 gr=vec2(n((p+vec2(e,0.))*2.6+s)-n((p-vec2(e,0.))*2.6+s),n((p+vec2(0.,e))*2.6+s)-n((p-vec2(0.,e))*2.6+s));vec2 nn=(u/max(r0,.001))*min(1.,r)*1.12+(gr*M)*-.85;vec2 cp=fract(p*1.55+s*.37)-.5;nn+=(cp*M)*(1.-smoothstep(.0,.55,length(cp)))*1.1;
+        float e=.07;${lite ? 'float g0=n(p*2.6+s);vec2 gr=vec2(n((p+vec2(e*2.,0.))*2.6+s)-g0,n((p+vec2(0.,e*2.))*2.6+s)-g0);' : 'vec2 gr=vec2(n((p+vec2(e,0.))*2.6+s)-n((p-vec2(e,0.))*2.6+s),n((p+vec2(0.,e))*2.6+s)-n((p-vec2(0.,e))*2.6+s));'}vec2 nn=(u/max(r0,.001))*min(1.,r)*1.12+(gr*M)*-.85;vec2 cp=fract(p*1.55+s*.37)-.5;nn+=(cp*M)*(1.-smoothstep(.0,.55,length(cp)))*1.1;
         float wf=w*exp2(clamp((zr-z)*2.4+hz*2.2,-11.,11.));o0=vec4(c.rgb*wf,w);o1=vec4(nn*wf,b.w*wf,wf);}` });
     this.mesh = new THREE.Mesh(g, this.m); this.mesh.frustumCulled = false; this.sc = new THREE.Scene(); this.sc.add(this.mesh);
     this.q = new FullScreenQuad(new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: null }, a: { value: this.rt.textures[0] }, b: { value: this.rt.textures[1] }, px: { value: new THREE.Vector2() }, c: { value: new THREE.Color('#c9ccca') }, k: { value: new THREE.Color('#7ff0d6') }, L: { value: new THREE.Vector3() }, st: { value: 0 }, fw: { value: 1 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -55,13 +56,13 @@ export class Smoke extends Pass {
   colors(smoke, accent) { const U = this.q.material.uniforms; U.c.value.set(smoke); U.k.value.set(accent); }
   wipe() { for (const q of this.p) q.l = 0; this.wheel.clear(); this.live = 0; this.enabled = false; }
   // y: yerden yükseklik. o: { m yoğunluk, tint, flat, glow:[r,g,b], heat }
-  puff(x, y, z, vx, vy, vz, l, s0, s1, o = {}) { const q = this.p[this.i]; this.i = (this.i + 1) % this.N; Object.assign(q, { x, y, z, vx, vy, vz, l, L: l, s0, s1, m: 1, tint: 0, flat: 0, glow: null, heat: .5, r: R() * 6.28, vr: (R() - .5) * 1.1, sd: R() * 40, lt: null, k: R() * 8 | 0 }, o); return q; }
+  puff(x, y, z, vx, vy, vz, l, s0, s1, o = {}) { const q = this.p[this.i]; this.i = (this.i + 1) % this.N; q.x = x; q.y = y; q.z = z; q.vx = vx; q.vy = vy; q.vz = vz; q.l = q.L = l; q.s0 = s0; q.s1 = s1 * this.fat; q.m = o.m ?? 1; q.tint = o.tint ?? 0; q.flat = o.flat ?? 0; q.glow = o.glow ?? null; q.heat = o.heat ?? .5; q.r = R() * 6.28; q.vr = (R() - .5) * 1.1; q.sd = R() * 40; q.lt = null; q.k = R() * 8 | 0; return q; }
   // Lastik teması: o = { x,y,z, cvx,cvz araç hızı, sx,sz yerde kayma hızı, load 0-1.5, st drift serisi, fx,fz ileri yön, side, glow }
   tyre(key, o, dt) {
     let w = this.wheel.get(key); if (!w) this.wheel.set(key, w = { heat: 0, acc: 0, x: o.x, y: o.y, z: o.z }); const slip = Math.hypot(o.sx, o.sz), pw = Math.min(1.6, slip / 7.5) * o.load;
     w.heat += (Math.min(1, pw * 1.15) - w.heat) * Math.min(1, dt * (pw > w.heat ? 1.5 : .55));                       // lastik ısınır, yavaş soğur
     const jump = Math.hypot(o.x - w.x, o.z - w.z) > 6, X = jump ? o.x : w.x, Z = jump ? o.z : w.z, Y = jump ? o.y : w.y; w.x = o.x; w.y = o.y; w.z = o.z; if (pw < .20) { w.acc = 0; return w.heat; }
-    const h = w.heat, st = o.st, spd = Math.hypot(o.cvx, o.cvz), dens = clamp(pw * (.30 + .85 * h), 0, 1.35); w.acc += dt * (14 + spd * 2.9) * dens * (o.big ? 1 : .55); const n = Math.min(9, w.acc | 0); w.acc -= n; const J = a => (R() - .5) * a, sl = slip || 1, dx = o.sx / sl, dz = o.sz / sl;
+    const h = w.heat, st = o.st, spd = Math.hypot(o.cvx, o.cvz), dens = clamp(pw * (.30 + .85 * h), 0, 1.35); w.acc += dt * (14 + spd * 2.9) * dens * (o.big ? 1 : .55) * this.rate; const n = Math.min(9, w.acc | 0); w.acc -= n; const J = a => (R() - .5) * a, sl = slip || 1, dx = o.sx / sl, dz = o.sz / sl;
     for (let i = 0; i < n; i++) { const t = (i + R()) / n, x = X + (o.x - X) * t, y = Y + (o.y - Y) * t, z = Z + (o.z - Z) * t, u = R();
       // duman kayma yönünün tersine savrulur, bir kısmı lastikle birlikte yukarı döner
       const bk = Math.min(5.5, slip * .30), vx = o.cvx * .13 - dx * bk * .55 + J(1.1), vz = o.cvz * .13 - dz * bk * .55 + J(1.1), life = (.55 + .55 * h + st * 2.9) * (.75 + R() * .5), big = (.50 + .32 * dens) * (1 + st * .80);
@@ -71,6 +72,7 @@ export class Smoke extends Pass {
     return h;
   }
   update(dt, cars) {
+    if (!this.live && !this.p.some(q => q.l > 0)) { this.time += dt; this.g.instanceCount = 0; this.enabled = false; return; }
     this.time += dt; const T = this.time, A = this.g.attributes.A.array, B = this.g.attributes.B.array, C = this.g.attributes.C.array, fr = this.fr = (this.fr || 0) + 1 & 7, cs = cars.map(c => ({ c, x: c.x, y: c.y, z: c.z, f: Math.cos(c.h), s: Math.sin(c.h), v: c.speed, vx: c.vx, vz: c.vz, dx: c.speed > 1 ? c.vx / c.speed : Math.cos(c.h), dz: c.speed > 1 ? c.vz / c.speed : Math.sin(c.h) })); let j = 0;
     for (const q of this.p) { if (q.l <= 0) continue; q.l -= dt; if (q.l <= 0) continue; const age = q.L - q.l, t = age / q.L, s = q.s0 + (q.s1 - q.s0) * (1 - Math.exp(-age * 3.1)) + age * .13;
       // hedef hava hızı: deniz esintisi + kıvrımlı türbülans
@@ -87,7 +89,7 @@ export class Smoke extends Pass {
       if (!q.lt || (q.k === fr && age > .3)) { const v = this.light ? this.light(q.x, q.y - g, q.z, q.y) : [.35, .35, .35]; q.lt = q.lt ? q.lt.map((o, i) => o + (v[i] - o) * .5) : v; }
       const gl = q.glow ? Math.exp(-age * 2.4) : 0, m = q.m * Math.min(1, age * 14) * (1 - t * t * (3 - 2 * t)) * Math.min(1.1, .55 + .55 / (.5 + s)), i = j++ * 4;
       A[i] = q.x; A[i + 1] = q.y; A[i + 2] = q.z; A[i + 3] = s; B[i] = m; B[i + 1] = q.r; B[i + 2] = q.sd; B[i + 3] = q.tint; C[i] = q.lt[0] + (gl && q.glow[0] * gl); C[i + 1] = q.lt[1] + (gl && q.glow[1] * gl); C[i + 2] = q.lt[2] + (gl && q.glow[2] * gl); C[i + 3] = q.flat; }
-    this.live = j; this.g.instanceCount = j; this.enabled = j > 0; for (const k of ['A', 'B', 'C']) this.g.attributes[k].needsUpdate = true;
+    this.live = j; this.g.instanceCount = j; this.enabled = j > 0 && !this.off; if (j) for (const k in this.g.attributes) { if (k === 'position') continue; const t = this.g.attributes[k]; t.clearUpdateRanges(); t.addUpdateRange(0, j * 4); t.needsUpdate = true; }
   }
   view(cam, dist) { this.cam = cam; this.m.uniforms.zr.value = dist; const L = this.q.material.uniforms.L.value; L.set(-.34, .80, .30).normalize().transformDirection(cam.matrixWorldInverse); L.z = Math.max(L.z, .28); L.normalize(); const s = Math.floor(this.time * 14) / 14; this.m.uniforms.st.value = s; this.q.material.uniforms.st.value = s % 50; }
   render(renderer, write, read) { read = this.src || read;

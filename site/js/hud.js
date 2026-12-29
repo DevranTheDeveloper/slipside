@@ -19,6 +19,7 @@ function pickColor(paint, used) {
 }
 const DRIFT = [[6000, 'Kusursuz'], [3000, 'Usta işi'], [1200, 'Çok iyi'], [400, 'İyi']], tier = v => { const i = DRIFT.findIndex(d => v >= d[0]); return i < 0 ? 0 : 4 - i; };
 const HELP = [['gaz', 'W A S D', 'sür'], ['el', 'Boşluk', 'drift'], ['n', 'Shift', 'nitro'], ['r', 'R', 'yola dön'], ['esc', 'Esc', 'menü']];
+const HELPT = [['yon', 'Sol', 'sürükle, dön'], ['gaz', 'Sağ', 'gaz, fren'], ['el', 'Drift', 'basılı tut'], ['n', 'Nitro', 'hızlan']], onTouch = () => document.documentElement.classList.contains('touch');
 const legend = l => l.map(([k, t]) => `<span><b>${k}</b> ${t}</span>`).join('');
 
 export function createHud({ $, sv, save, snd, calm, net }) {
@@ -27,7 +28,7 @@ export function createHud({ $, sv, save, snd, calm, net }) {
   E.stand.innerHTML = '<li hidden><i></i><span></span><b></b><u></u></li>'.repeat(8); const rows = [...E.stand.children].map(li => ({ li, c: li.children[0], n: li.children[1], w: li.children[2], g: li.children[3], col: '' }));
   E.lap.innerHTML = '<div><span></span><b></b></div>'.repeat(3); const facts = [...E.lap.children].map(d => [d, d.children[0], d.children[1]]);
   E.dr.innerHTML = '<div><b class="num"></b><span class="num"></span></div><i></i><small></small>'; const D = { n: E.dr.querySelector('b'), m: E.dr.querySelector('span'), bar: E.dr.querySelector('i'), w: E.dr.querySelector('small') };
-  E.hhelp.innerHTML = HELP.map(([id, k, t]) => `<span data-k="${id}"><b>${k}</b>${t}</span>`).join('');
+  let helpKind; const helpRow = () => { if (helpKind === onTouch()) return; helpKind = onTouch(); E.hhelp.innerHTML = (helpKind ? HELPT : HELP).map(([id, k, t]) => `<span data-k="${id}"><b>${k}</b>${t}</span>`).join(''); };
   let r = null, slow = 0, flip = 0, tT = 0, flashT = 0, bar = -1, helpT = 0, helpEnd = 0, cols = new Map(), gs = [], hintOn = null;
 
   // --- devir, hız, vites, nitro, turbo: 330 birimlik çizim alanı ---
@@ -93,8 +94,8 @@ export function createHud({ $, sv, save, snd, calm, net }) {
 
   // --- ilk sürüş ---
   function help(dt) {
-    if (sv.help || r.t < 0) return hint(false); if (!helpT) for (const e of E.hhelp.children) e.className = ''; hide(E.hhelp, false); helpT += dt; const i = r.me.inp, on = { gaz: i.throttle > 0, el: i.hand, n: i.nitro, r: held('KeyR'), esc: false }; let left = 0;
-    for (const e of E.hhelp.children) { if (on[e.dataset.k]) cls(e, 'ok'); if (!e.className && ['gaz', 'el', 'n'].includes(e.dataset.k)) left++; } if (!left) helpEnd += dt; if (helpT > 14 || helpEnd > 1) helped();
+    if (sv.help || r.t < 0) return hint(false); helpRow(); if (!helpT) for (const e of E.hhelp.children) e.className = ''; hide(E.hhelp, false); helpT += dt; const i = r.me.inp, on = { yon: Math.abs(i.steer) > .3, gaz: i.throttle > 0, el: i.hand, n: i.nitro, r: held('KeyR'), esc: false }; let left = 0;
+    for (const e of E.hhelp.children) { if (on[e.dataset.k]) cls(e, 'ok'); if (!e.className && ['yon', 'gaz', 'el', 'n'].includes(e.dataset.k)) left++; } if (!left) helpEnd += dt; if (helpT > 14 || helpEnd > 1) helped();
   }
   function helped() { sv.help = 1; save(); hide(E.hhelp, true); hint(true); }
   function hint(force) { const on = r && r.kind === 'free'; if (on === hintOn && !force) return; hintOn = on; html(E.hint, on ? legend([['P', 'park et'], ['V', 'araca bak'], ['H', 'korna'], ['C', 'kamera'], ['Esc', 'menü']]) : ''); }
@@ -117,7 +118,7 @@ export function createHud({ $, sv, save, snd, calm, net }) {
         if (r.kind === 'drift') { text(facts[0][2], one(Math.max(0, r.limit - Math.max(0, r.t)))); cls(facts[0][0], r.limit - r.t < 10 ? 'az' : ''); text(facts[1][2], tr(r.score)); } else if (r.kind === 'drag') { text(facts[0][2], `${Math.max(0, 402 - m.prog * 2)} m`); text(facts[1][2], time(t)); } else { text(facts[0][2], `${clamp(1 + Math.floor(m.prog / r.rt.pts.length), 1, r.laps)}/${r.laps}`); text(facts[1][2], time(t)); }
       }
       // geri sayım, bitiş, ters yön
-      let a = '', k = ''; if (r.t < -.05) { const n = Math.ceil(-r.t / 1.05); if (n <= 3) { if (r.cd !== n) snd.blip('square', 440, .16, .12); r.cd = n; a = `<span class="isik n${n}"><i></i><i></i><i></i></span>${n}`; k = 'say'; } else if (r.race) { a = 'Hazırlan'; k = 'kucuk'; } } else if (r.t < 1 && !r.free) { if (r.cd !== 0) { snd.blip('square', 880, .5, .14); r.cd = 0; } a = '<span class="isik bas"><i></i><i></i><i></i></span>BAS'; k = 'bas'; } else if (m.fin) { if (m.fin < 1e6) { a = 'Bitiş'; k = 'bas'; } } else if (r.wrong > .8) { a = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10a5.500 5.500 0 0 1 11 0v7M11.500 13.500 16 18l4.500-4.500"/></svg><span>Ters yön<small>R ile yola dön</small></span>'; k = 'ters'; } html(E.msg, a); cls(E.msg, k);
+      let a = '', k = ''; if (r.t < -.05) { const n = Math.ceil(-r.t / 1.05); if (n <= 3) { if (r.cd !== n) snd.blip('square', 440, .16, .12); r.cd = n; a = `<span class="isik n${n}"><i></i><i></i><i></i></span>${n}`; k = 'say'; } else if (r.race) { a = 'Hazırlan'; k = 'kucuk'; } } else if (r.t < 1 && !r.free) { if (r.cd !== 0) { snd.blip('square', 880, .5, .14); r.cd = 0; } a = '<span class="isik bas"><i></i><i></i><i></i></span>BAS'; k = 'bas'; } else if (m.fin) { if (m.fin < 1e6) { a = 'Bitiş'; k = 'bas'; } } else if (r.wrong > .8) { a = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10a5.500 5.500 0 0 1 11 0v7M11.500 13.500 16 18l4.500-4.500"/></svg><span>Ters yön<small>${onTouch() ? 'Üstteki ok yola döndürür' : 'R ile yola dön'}</small></span>`; k = 'ters'; } html(E.msg, a); cls(E.msg, k);
       // drift serisi
       if (r.last && (r.last[1] -= dt) <= 0) r.last = null; const live = r.chain > 20, on = (live || !!r.last) && k !== 'ters'; hide(E.dr, !on);
       if (on) { const v = live ? r.chain : r.last[0], bad = v < 0, q = tier(v); text(D.n, bad ? 'Seri bozuldu' : (live ? '' : '+') + tr(v)); text(D.m, live ? '×' + one(r.mult) : ''); text(D.w, bad ? 'Çarptın' : q ? DRIFT[4 - q][1] : ''); cls(E.dr, `${bad ? 'bad' : live ? 'k' + q : 'son'}`); const b = live ? clamp(r.chainT / 1.1, 0, 1) * 50 | 0 : 0; if (b !== bar) { bar = b; D.bar.style.transform = `scaleX(${b / 50})`; } }

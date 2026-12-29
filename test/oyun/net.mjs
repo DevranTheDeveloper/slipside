@@ -28,7 +28,7 @@ class Server {
     C.claude = { use: () => new Promise(r => setTimeout(() => r({ ...lobby, join: C.join }), delay)) }; return C;
   }
 }
-const { Net, PLACES, gridOrder, gridPos, validState, text, parking } = await import('../site/js/net.js'), { newBuild, pack, unpack, CARS } = await import('../site/js/data.js'), { buildRoute, statics, world, spots } = await import('../site/js/track.js'), { wallD, LOTS } = await import('../site/js/map.js'), { poseRoom } = await import('../site/js/bots.js');
+const { Net, PLACES, gridOrder, gridPos, validState, text, parking } = await import('../../site/js/net.js'), { newBuild, pack, unpack, CARS } = await import('../../site/js/data.js'), { buildRoute, statics, world, spots } = await import('../../site/js/track.js'), { wallD, LOTS } = await import('../../site/js/map.js'), { poseRoom } = await import('../../site/js/bots.js');
 const mkNet = async (S, id, nick, o) => { const C = S.client(id, o), n = new Net(); n.C = C; n.log = []; for (const e of ['joined', 'left', 'emote', 'closed', 'status']) n.on(e, a => n.log.push([e, a])); n.profile({ nick, id: 'tenkai', b: { ...newBuild('tenkai'), paint: '#ff4d12' } }); n.init({ claude: C.claude }); await run(300 + (o?.delay || 0)); return n; };
 const errs = []; console.error = (...a) => errs.push(a); const ok = (n, x = '') => console.log('tamam ', n, x), has = (n, e) => n.log.filter(l => l[0] === e), nicks = n => n.room.players.map(p => p.nick).join();
 const still = (x = 92, z = 543) => ({ x, y: 1, z, h: 0, p: 0, q: 0, vx: 0, vz: 0, r: 0, steer: 0, rpm: 900, nl: 0, st: 0, spin: 0, flags: 0 });

@@ -1,4 +1,4 @@
-import {CARS,newBuild,spec,why} from '../site/js/data.js'; import {Car,noInput,measure,collide} from '../site/js/physics.js'; import {buildRoute,world,Driver,locate} from '../site/js/track.js';
+import {CARS,newBuild,spec,why} from '../../site/js/data.js'; import {Car,noInput,measure,collide} from '../../site/js/physics.js'; import {buildRoute,world,Driver,locate} from '../../site/js/track.js';
 const dt=1/120; const race={engine:3,turbo:3,gearbox:3,tires:3,susp:3,brakes:3,weight:3,nitro:3,rimSize:2};
 for(const id in CARS)for(const [n,o] of [['stok',{}],['yaris',race]]){const sp=spec(id,{...newBuild(id),...o}),m=measure(sp);
  // brake 100-0
